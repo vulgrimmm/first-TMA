@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My First Telegram Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Telegram Mini Apps script -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #000000;
+      --accent-color: #2ea6ff;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .card {
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    p {
+      margin: 6px 0;
+      line-height: 1.4;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-top: 8px;
+      background: rgba(0,0,0,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Hello 👋</h1>
+    <p id="subtitle">This is your first Telegram Mini App.</p>
+    <p id="theme-info"></p>
+    <span class="pill" id="user-pill"></span>
+  </div>
+
+  <script>
+    // Get the Telegram Mini App object
+    const tg = window.Telegram && window.Telegram.WebApp;
+
+    if (tg) {
+      // Let Telegram know the app is ready
+      tg.ready();
+
+      // Access unsafe init data (ok for this simple demo)
+      const initData = tg.initDataUnsafe || {};
+      const user = initData.user;
+
+      // Update UI with user name if available
+      const titleEl = document.getElementById("title");
+      const subtitleEl = document.getElementById("subtitle");
+      const themeInfoEl = document.getElementById("theme-info");
+      const userPillEl = document.getElementById("user-pill");
+
+      const firstName = user?.first_name || "friend";
+      titleEl.textContent = `Hello, ${firstName} 👋`;
+      subtitleEl.textContent = "You're viewing this inside Telegram.";
+
+      // Theme colors from Telegram
+      const theme = tg.themeParams || {};
+      const bgColor = theme.bg_color || "#ffffff";
+      const textColor = theme.text_color || "#000000";
+      const accentColor = theme.button_color || "#2ea6ff";
+
+      // Apply theme
+      document.body.style.backgroundColor = bgColor;
+      document.body.style.color = textColor;
+      document.documentElement.style.setProperty("--bg-color", bgColor);
+      document.documentElement.style.setProperty("--text-color", textColor);
+      document.documentElement.style.setProperty("--accent-color", accentColor);
+
+      themeInfoEl.textContent = `Telegram theme: ${tg.colorScheme} mode`;
+      userPillEl.textContent = user
+        ? `Your Telegram ID: ${user.id}`
+        : "No user info (opened outside Telegram?)";
+    } else {
+      // Fallback if opened in normal browser
+      document.getElementById("subtitle").textContent =
+        "Open this link from inside Telegram to see your Telegram info.";
+      document.getElementById("theme-info").textContent =
+        "Right now you're probably in a normal browser.";
+    }
+  </script>
+</body>
+</html>
